@@ -17,6 +17,8 @@ public struct GameCardView: View {
             ScoreHeader(state: model.state)
             MomentumStrip(samples: model.state.momentum)
             PlayByPlayTicker(plays: model.state.plays)
+            Divider()
+            HeadToHeadSection(state: model.state)
         }
         .padding(CourtsideTheme.cardPadding)
         .background(
