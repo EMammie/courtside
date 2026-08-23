@@ -5,11 +5,9 @@ public struct CourtsideRootView: View {
     public init() {}
 
     public var body: some View {
-        ContentUnavailableView(
-            "Courtside",
-            systemImage: "basketball",
-            description: Text("Live game card lands in M2.")
-        )
+        GameCardView(source: GameSimulator())
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.primary.opacity(0.03))
     }
 }
 
