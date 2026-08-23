@@ -38,6 +38,8 @@ public struct GameState: Hashable, Sendable {
 
     public static let quarterLengthSeconds = 720
     public static let finalQuarter = 4
+    /// The final quarter with at most this remaining counts as crunch time.
+    public static let crunchTimeSeconds = 60
     /// How many score-differential samples the momentum strip keeps.
     private static let momentumSampleWindow = 32
     /// Ticker history cap, so a long game can't grow memory unbounded.
@@ -62,6 +64,16 @@ public struct GameState: Hashable, Sendable {
 
     public var clockDisplay: String {
         Self.format(seconds: secondsRemaining)
+    }
+
+    /// The live closing seconds of the final quarter — the window where the
+    /// endgame is the story. One definition here so every consumer (the
+    /// head-to-head auto-expand today; haptics or notifications tomorrow)
+    /// agrees on when it starts, and so a finished game never counts.
+    public var isCrunchTime: Bool {
+        phase == .live
+            && quarter == Self.finalQuarter
+            && secondsRemaining <= Self.crunchTimeSeconds
     }
 
     /// Pure-Swift mm:ss (the engine deliberately never imports Foundation).

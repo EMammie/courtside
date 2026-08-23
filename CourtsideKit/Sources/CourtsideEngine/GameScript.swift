@@ -15,8 +15,9 @@ public enum GameScript {
     /// Every pacing and probability knob in one place. Rates are per
     /// possession; delays are seconds at 1× playback speed.
     enum Tuning {
-        static let quarterCount = 4
-        static let quarterLengthSeconds = 720
+        // Derived from GameState so script shape and state rules can't drift.
+        static let quarterCount = GameState.finalQuarter
+        static let quarterLengthSeconds = GameState.quarterLengthSeconds
         static let possessionClockBurnRange = 18...32
         /// Stop sampling a quarter when less than this remains after the floor.
         static let minSecondsForFullPossession = 30

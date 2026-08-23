@@ -6,9 +6,16 @@ public struct CourtsideRootView: View {
 
     /// Playback override for demos and tooling:
     /// `simctl launch --setenv COURTSIDE_SPEED=30 …` fast-forwards the game.
+    /// Debug builds only, clamped so a stray value can't freeze the game
+    /// or flush it in one frame; Release always uses `demoSpeed`.
     private static var launchSpeed: Double {
-        ProcessInfo.processInfo.environment["COURTSIDE_SPEED"]
-            .flatMap(Double.init) ?? GameSimulator.demoSpeed
+        #if DEBUG
+        let requested = ProcessInfo.processInfo.environment["COURTSIDE_SPEED"]
+            .flatMap(Double.init)
+        return requested.map { min(max($0, 0.1), 120) } ?? GameSimulator.demoSpeed
+        #else
+        return GameSimulator.demoSpeed
+        #endif
     }
 
     public var body: some View {

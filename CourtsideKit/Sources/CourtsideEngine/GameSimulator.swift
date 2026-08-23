@@ -18,7 +18,8 @@ public struct GameSimulator: GameEventSource {
     ///   flush the script (useful in tests).
     public init(matchup: Matchup = .demo, seed: UInt64 = 2026, speed: Double = demoSpeed) {
         self.script = GameScript.generate(matchup: matchup, seed: seed)
-        self.speed = max(speed, Self.minimumSpeed)
+        // NaN survives `max` and would trap in `Duration./(Double)` mid-stream.
+        self.speed = speed.isNaN ? Self.demoSpeed : max(speed, Self.minimumSpeed)
     }
 
     public func events() -> AsyncStream<GameEvent> {

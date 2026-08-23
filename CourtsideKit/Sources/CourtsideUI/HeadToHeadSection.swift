@@ -15,28 +15,20 @@ struct HeadToHeadSection: View {
     @State private var userHasToggled = false
     @Namespace private var heroNamespace
 
-    /// Q4 with less than this remaining counts as crunch time.
-    private static let crunchTimeSeconds = 60
     private static let expandAnimation = Animation.spring(duration: 0.45, bounce: 0.2)
 
     private var homeStar: Player { state.home.team.star }
     private var awayStar: Player { state.away.team.star }
-
-    private var isCrunchTime: Bool {
-        state.quarter == GameState.finalQuarter
-            && state.secondsRemaining <= Self.crunchTimeSeconds
-            && state.phase != .pregame
-    }
 
     var body: some View {
         VStack(spacing: 12) {
             header
             if isExpanded {
                 comparisonPanel
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(.opacity)
             }
         }
-        .onChange(of: isCrunchTime) { _, nowCrunch in
+        .onChange(of: state.isCrunchTime) { _, nowCrunch in
             if nowCrunch && !userHasToggled {
                 withAnimation(Self.expandAnimation) { isExpanded = true }
             }
@@ -47,7 +39,7 @@ struct HeadToHeadSection: View {
         HStack(spacing: 10) {
             if !isExpanded {
                 StarAvatar(player: homeStar, tint: CourtsideTheme.homeColor)
-                    .matchedGeometryEffect(id: homeStar.id, in: heroNamespace)
+                    .matchedGeometryEffect(id: homeStar.id, in: heroNamespace, isSource: !isExpanded)
             }
             Spacer(minLength: 0)
             Text("Head-to-Head")
@@ -60,7 +52,7 @@ struct HeadToHeadSection: View {
             Spacer(minLength: 0)
             if !isExpanded {
                 StarAvatar(player: awayStar, tint: CourtsideTheme.awayColor)
-                    .matchedGeometryEffect(id: awayStar.id, in: heroNamespace)
+                    .matchedGeometryEffect(id: awayStar.id, in: heroNamespace, isSource: !isExpanded)
             }
         }
         .contentShape(Rectangle())
@@ -78,28 +70,31 @@ struct HeadToHeadSection: View {
         VStack(spacing: 12) {
             HStack {
                 StarIdentity(player: homeStar, tint: CourtsideTheme.homeColor, alignment: .leading)
-                    .matchedGeometryEffect(id: homeStar.id, in: heroNamespace)
+                    .matchedGeometryEffect(id: homeStar.id, in: heroNamespace, isSource: isExpanded)
                 Spacer()
                 StarIdentity(player: awayStar, tint: CourtsideTheme.awayColor, alignment: .trailing)
-                    .matchedGeometryEffect(id: awayStar.id, in: heroNamespace)
+                    .matchedGeometryEffect(id: awayStar.id, in: heroNamespace, isSource: isExpanded)
             }
-            StatComparisonRow(label: "PTS",
-                              home: homeLine.points, away: awayLine.points,
-                              homeAverage: homeStar.seasonAverages.points,
-                              awayAverage: awayStar.seasonAverages.points)
-            StatComparisonRow(label: "REB",
-                              home: homeLine.rebounds, away: awayLine.rebounds,
-                              homeAverage: homeStar.seasonAverages.rebounds,
-                              awayAverage: awayStar.seasonAverages.rebounds)
-            StatComparisonRow(label: "AST",
-                              home: homeLine.assists, away: awayLine.assists,
-                              homeAverage: homeStar.seasonAverages.assists,
-                              awayAverage: awayStar.seasonAverages.assists)
+            statRow("PTS", live: \.points, average: \.points)
+            statRow("REB", live: \.rebounds, average: \.rebounds)
+            statRow("AST", live: \.assists, average: \.assists)
             Text("┃ season average")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
+    }
+
+    /// One stat drives four mirrored values; deriving them here means a row
+    /// can't transpose a home/away or live/average pair.
+    private func statRow(_ label: String,
+                         live: KeyPath<StatLine, Int>,
+                         average: KeyPath<SeasonAverages, Double>) -> StatComparisonRow {
+        StatComparisonRow(label: label,
+                          home: homeLine[keyPath: live],
+                          away: awayLine[keyPath: live],
+                          homeAverage: homeStar.seasonAverages[keyPath: average],
+                          awayAverage: awayStar.seasonAverages[keyPath: average])
     }
 
     private var homeLine: StatLine { state.home.stats[homeStar.id] ?? StatLine() }
