@@ -74,6 +74,27 @@ struct GameStateTests {
         #expect(state.momentum.last == state.home.score - state.away.score)
     }
 
+    @Test("Crunch time is the final minute of the final quarter")
+    mutating func crunchTimeWindow() {
+        #expect(!state.isCrunchTime)
+
+        state.apply(.clock(quarter: GameState.finalQuarter, secondsRemaining: 61))
+        #expect(!state.isCrunchTime)
+
+        state.apply(.clock(quarter: GameState.finalQuarter, secondsRemaining: 60))
+        #expect(state.isCrunchTime)
+
+        state.apply(.final)
+        #expect(!state.isCrunchTime)
+    }
+
+    @Test("Crunch time requires a live game")
+    func crunchTimeRequiresLive() {
+        var pregame = GameState(matchup: matchup)
+        pregame.apply(.clock(quarter: GameState.finalQuarter, secondsRemaining: 30))
+        #expect(!pregame.isCrunchTime)
+    }
+
     @Test("Clock formatting zero-pads seconds")
     func clockFormat() {
         #expect(GameState.format(seconds: 720) == "12:00")
