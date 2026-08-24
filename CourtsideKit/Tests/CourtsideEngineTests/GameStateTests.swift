@@ -95,6 +95,16 @@ struct GameStateTests {
         #expect(!pregame.isCrunchTime)
     }
 
+    @Test("A buzzer-beater is recorded as the game winner")
+    mutating func gameWinnerRecorded() {
+        #expect(state.gameWinner == nil)
+        state.apply(.buzzerBeater(teamID: matchup.home.id,
+                                  playerID: matchup.home.star.id, points: 3))
+        #expect(state.gameWinner != nil)
+        #expect(state.gameWinner == state.plays.first)
+        #expect(state.home.score == 3)
+    }
+
     @Test("Clock formatting zero-pads seconds")
     func clockFormat() {
         #expect(GameState.format(seconds: 720) == "12:00")

@@ -26,6 +26,15 @@ public struct GameCardView: View {
                 .fill(.thinMaterial)
         )
         .padding()
+        .overlay {
+            if let winner = model.state.gameWinner {
+                BuzzerBeaterOverlay(winner: winner)
+            }
+        }
+        // Every bucket taps; the game-winner lands with weight.
+        .sensoryFeedback(.impact(weight: .light),
+                         trigger: model.state.home.score + model.state.away.score)
+        .sensoryFeedback(.success, trigger: model.state.gameWinner?.id)
         .task {
             await model.run(source: source)
         }

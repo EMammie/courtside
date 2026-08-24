@@ -54,6 +54,9 @@ public struct GameState: Hashable, Sendable {
     public var momentum: [Int] = []
     /// Newest first, bounded by `playHistoryLimit`.
     public var plays: [Play] = []
+    /// The game-winning play, set when a buzzer-beater lands. UI layers key
+    /// celebration moments off this rather than inspecting ticker text.
+    public private(set) var gameWinner: Play?
 
     private var nextPlayID = 0
 
@@ -115,6 +118,7 @@ public struct GameState: Hashable, Sendable {
         case let .buzzerBeater(teamID, playerID, points):
             scoreBasket(teamID: teamID, playerID: playerID, points: points, assistedBy: nil,
                         text: "\(playerName(playerID)) WINS IT AT THE BUZZER!")
+            gameWinner = plays.first
 
         case .final:
             phase = .finished

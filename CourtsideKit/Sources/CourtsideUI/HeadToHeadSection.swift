@@ -14,8 +14,13 @@ struct HeadToHeadSection: View {
     @State private var isExpanded = false
     @State private var userHasToggled = false
     @Namespace private var heroNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let expandAnimation = Animation.spring(duration: 0.45, bounce: 0.2)
+
+    private var toggleAnimation: Animation {
+        reduceMotion ? .default : Self.expandAnimation
+    }
 
     private var homeStar: Player { state.home.team.star }
     private var awayStar: Player { state.away.team.star }
@@ -30,7 +35,7 @@ struct HeadToHeadSection: View {
         }
         .onChange(of: state.isCrunchTime) { _, nowCrunch in
             if nowCrunch && !userHasToggled {
-                withAnimation(Self.expandAnimation) { isExpanded = true }
+                withAnimation(toggleAnimation) { isExpanded = true }
             }
         }
     }
@@ -58,7 +63,7 @@ struct HeadToHeadSection: View {
         .contentShape(Rectangle())
         .onTapGesture {
             userHasToggled = true
-            withAnimation(Self.expandAnimation) { isExpanded.toggle() }
+            withAnimation(toggleAnimation) { isExpanded.toggle() }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Head-to-head, \(homeStar.name) versus \(awayStar.name)")

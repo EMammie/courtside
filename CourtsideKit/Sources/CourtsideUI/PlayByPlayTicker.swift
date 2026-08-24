@@ -7,10 +7,15 @@ import CourtsideEngine
 struct PlayByPlayTicker: View {
     let plays: [Play]
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private static let visiblePlayCount = 6
-    private static let rowInsertion = AnyTransition
-        .move(edge: .top)
-        .combined(with: .opacity)
+    // Departing rows fade in place rather than sliding, so an incoming row
+    // never draws over outgoing text; `.clipped()` bounds the slide itself.
+    private static let rowTransition = AnyTransition.asymmetric(
+        insertion: .move(edge: .top).combined(with: .opacity),
+        removal: .opacity
+    )
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -21,11 +26,12 @@ struct PlayByPlayTicker: View {
             }
             ForEach(plays.prefix(Self.visiblePlayCount)) { play in
                 PlayRow(play: play)
-                    .transition(Self.rowInsertion)
+                    .transition(reduceMotion ? .opacity : Self.rowTransition)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(.spring(duration: 0.45), value: plays.first?.id)
+        .clipped()
+        .animation(reduceMotion ? .default : .spring(duration: 0.45), value: plays.first?.id)
     }
 }
 
