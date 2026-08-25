@@ -2,6 +2,10 @@
 .build/
 build/
 DerivedData/
+# Agent tooling (skills are personal tooling, not source)
+.agents/
+.claude/
+skills-lock.json
 xcuserdata/
 *.xcodeproj
 .swiftpm/
