@@ -19,7 +19,7 @@ struct HeadToHeadSection: View {
     private static let expandAnimation = Animation.spring(duration: 0.45, bounce: 0.2)
 
     private var toggleAnimation: Animation {
-        reduceMotion ? .default : Self.expandAnimation
+        CourtsideTheme.crossfade(Self.expandAnimation, reducedFor: reduceMotion)
     }
 
     private var homeStar: Player { state.home.team.star }
@@ -41,44 +41,53 @@ struct HeadToHeadSection: View {
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            if !isExpanded {
-                StarAvatar(player: homeStar, tint: CourtsideTheme.homeColor)
-                    .matchedGeometryEffect(id: homeStar.id, in: heroNamespace, isSource: !isExpanded)
+        Button(action: toggleExpanded) {
+            HStack(spacing: 10) {
+                if !isExpanded {
+                    StarAvatar(player: homeStar, tint: CourtsideTheme.homeColor)
+                        .matchedGeometryEffect(id: homeStar.id, in: heroNamespace,
+                                               isSource: !isExpanded && !reduceMotion)
+                }
+                Spacer(minLength: 0)
+                Text("Head-to-Head")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.tertiary)
+                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    .animation(CourtsideTheme.motion(Self.expandAnimation, reducedFor: reduceMotion),
+                               value: isExpanded)
+                Spacer(minLength: 0)
+                if !isExpanded {
+                    StarAvatar(player: awayStar, tint: CourtsideTheme.awayColor)
+                        .matchedGeometryEffect(id: awayStar.id, in: heroNamespace,
+                                               isSource: !isExpanded && !reduceMotion)
+                }
             }
-            Spacer(minLength: 0)
-            Text("Head-to-Head")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Image(systemName: "chevron.down")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.tertiary)
-                .rotationEffect(.degrees(isExpanded ? 180 : 0))
-            Spacer(minLength: 0)
-            if !isExpanded {
-                StarAvatar(player: awayStar, tint: CourtsideTheme.awayColor)
-                    .matchedGeometryEffect(id: awayStar.id, in: heroNamespace, isSource: !isExpanded)
-            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            userHasToggled = true
-            withAnimation(toggleAnimation) { isExpanded.toggle() }
-        }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
         .accessibilityLabel("Head-to-head, \(homeStar.name) versus \(awayStar.name)")
-        .accessibilityAddTraits(.isButton)
         .accessibilityValue(isExpanded ? "expanded" : "collapsed")
+    }
+
+    private func toggleExpanded() {
+        userHasToggled = true
+        withAnimation(toggleAnimation) { isExpanded.toggle() }
     }
 
     private var comparisonPanel: some View {
         VStack(spacing: 12) {
             HStack {
                 StarIdentity(player: homeStar, tint: CourtsideTheme.homeColor, alignment: .leading)
-                    .matchedGeometryEffect(id: homeStar.id, in: heroNamespace, isSource: isExpanded)
+                    .matchedGeometryEffect(id: homeStar.id, in: heroNamespace,
+                                           isSource: isExpanded && !reduceMotion)
                 Spacer()
                 StarIdentity(player: awayStar, tint: CourtsideTheme.awayColor, alignment: .trailing)
-                    .matchedGeometryEffect(id: awayStar.id, in: heroNamespace, isSource: isExpanded)
+                    .matchedGeometryEffect(id: awayStar.id, in: heroNamespace,
+                                           isSource: isExpanded && !reduceMotion)
             }
             statRow("PTS", live: \.points, average: \.points)
             statRow("REB", live: \.rebounds, average: \.rebounds)
@@ -146,6 +155,8 @@ struct StatComparisonRow: View {
     let homeAverage: Double
     let awayAverage: Double
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private static let labelWidth: CGFloat = 36
     private static let valueWidth: CGFloat = 26
     private static let barAnimation = Animation.spring(duration: 0.5)
@@ -182,8 +193,8 @@ struct StatComparisonRow: View {
                 .frame(width: Self.valueWidth, alignment: .trailing)
                 .contentTransition(.numericText(value: Double(away)))
         }
-        .animation(Self.barAnimation, value: home)
-        .animation(Self.barAnimation, value: away)
+        .animation(CourtsideTheme.motion(Self.barAnimation, reducedFor: reduceMotion), value: home)
+        .animation(CourtsideTheme.motion(Self.barAnimation, reducedFor: reduceMotion), value: away)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): home \(home), away \(away)")
     }

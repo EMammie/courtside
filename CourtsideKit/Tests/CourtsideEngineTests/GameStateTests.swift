@@ -95,13 +95,20 @@ struct GameStateTests {
         #expect(!pregame.isCrunchTime)
     }
 
-    @Test("A buzzer-beater is recorded as the game winner")
+    @Test("The buzzer-beater play is the game winner, even after later plays")
     mutating func gameWinnerRecorded() {
         #expect(state.gameWinner == nil)
+        state.apply(.basket(teamID: matchup.away.id, playerID: matchup.away.star.id,
+                            points: 2, assistedBy: nil))
+        #expect(state.gameWinner == nil)
+
         state.apply(.buzzerBeater(teamID: matchup.home.id,
                                   playerID: matchup.home.star.id, points: 3))
-        #expect(state.gameWinner != nil)
-        #expect(state.gameWinner == state.plays.first)
+        state.apply(.final)
+
+        #expect(state.gameWinner?.text.contains("BUZZER") == true)
+        #expect(state.gameWinner?.scoreDelta == 3)
+        #expect(state.plays.first?.text == "Final")
         #expect(state.home.score == 3)
     }
 

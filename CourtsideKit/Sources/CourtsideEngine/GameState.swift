@@ -116,9 +116,9 @@ public struct GameState: Hashable, Sendable {
             }
 
         case let .buzzerBeater(teamID, playerID, points):
-            scoreBasket(teamID: teamID, playerID: playerID, points: points, assistedBy: nil,
-                        text: "\(playerName(playerID)) WINS IT AT THE BUZZER!")
-            gameWinner = plays.first
+            gameWinner = scoreBasket(teamID: teamID, playerID: playerID, points: points,
+                                     assistedBy: nil,
+                                     text: "\(playerName(playerID)) WINS IT AT THE BUZZER!")
 
         case .final:
             phase = .finished
@@ -128,8 +128,9 @@ public struct GameState: Hashable, Sendable {
 
     // MARK: Private
 
+    @discardableResult
     private mutating func scoreBasket(teamID: Team.ID, playerID: Player.ID, points: Int,
-                                      assistedBy: Player.ID?, text: String) {
+                                      assistedBy: Player.ID?, text: String) -> Play {
         mutateBox(teamID) { box in
             box.score += points
             box.stats[playerID, default: StatLine()].points += points
@@ -141,7 +142,7 @@ public struct GameState: Hashable, Sendable {
         if momentum.count > Self.momentumSampleWindow {
             momentum.removeFirst(momentum.count - Self.momentumSampleWindow)
         }
-        addPlay(text: text, delta: points)
+        return addPlay(text: text, delta: points)
     }
 
     private mutating func mutateBox(_ teamID: Team.ID, _ mutate: (inout TeamBox) -> Void) {
@@ -152,13 +153,16 @@ public struct GameState: Hashable, Sendable {
         }
     }
 
-    private mutating func addPlay(text: String, delta: Int?) {
-        plays.insert(Play(id: nextPlayID, quarter: quarter, clock: clockDisplay,
-                          text: text, scoreDelta: delta), at: 0)
+    @discardableResult
+    private mutating func addPlay(text: String, delta: Int?) -> Play {
+        let play = Play(id: nextPlayID, quarter: quarter, clock: clockDisplay,
+                        text: text, scoreDelta: delta)
+        plays.insert(play, at: 0)
         nextPlayID += 1
         if plays.count > Self.playHistoryLimit {
             plays.removeLast(plays.count - Self.playHistoryLimit)
         }
+        return play
     }
 
     private func playerName(_ id: Player.ID) -> String {

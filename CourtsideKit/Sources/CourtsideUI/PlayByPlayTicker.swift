@@ -10,11 +10,12 @@ struct PlayByPlayTicker: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let visiblePlayCount = 6
-    // Departing rows fade in place rather than sliding, so an incoming row
-    // never draws over outgoing text; `.clipped()` bounds the slide itself.
+    private static let slideAnimation = Animation.spring(duration: 0.45)
+    // Departing rows fade out fast, clearing the slot before the surviving
+    // row above slides down into it; `.clipped()` bounds the slide itself.
     private static let rowTransition = AnyTransition.asymmetric(
         insertion: .move(edge: .top).combined(with: .opacity),
-        removal: .opacity
+        removal: .opacity.animation(.easeOut(duration: 0.15))
     )
 
     var body: some View {
@@ -31,7 +32,8 @@ struct PlayByPlayTicker: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
-        .animation(reduceMotion ? .default : .spring(duration: 0.45), value: plays.first?.id)
+        .animation(CourtsideTheme.motion(Self.slideAnimation, reducedFor: reduceMotion),
+                   value: plays.first?.id)
     }
 }
 
