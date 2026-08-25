@@ -1,8 +1,10 @@
 /// Live box score for one side.
 public struct TeamBox: Hashable, Sendable {
     public let team: Team
-    public var score = 0
-    public var stats: [Player.ID: StatLine] = [:]
+    // fileprivate(set), not private(set): the reducer below is the one
+    // legal writer, and it lives in this file rather than in this type.
+    public fileprivate(set) var score = 0
+    public fileprivate(set) var stats: [Player.ID: StatLine] = [:]
 
     public init(team: Team) {
         self.team = team
@@ -11,9 +13,9 @@ public struct TeamBox: Hashable, Sendable {
 
 /// A player's live counting stats.
 public struct StatLine: Hashable, Sendable {
-    public var points = 0
-    public var rebounds = 0
-    public var assists = 0
+    public fileprivate(set) var points = 0
+    public fileprivate(set) var rebounds = 0
+    public fileprivate(set) var assists = 0
 
     public init() {}
 }
@@ -45,15 +47,15 @@ public struct GameState: Hashable, Sendable {
     /// Ticker history cap, so a long game can't grow memory unbounded.
     private static let playHistoryLimit = 60
 
-    public var home: TeamBox
-    public var away: TeamBox
-    public var quarter = 1
-    public var secondsRemaining = Self.quarterLengthSeconds
-    public var phase = Phase.pregame
+    public private(set) var home: TeamBox
+    public private(set) var away: TeamBox
+    public private(set) var quarter = 1
+    public private(set) var secondsRemaining = Self.quarterLengthSeconds
+    public private(set) var phase = Phase.pregame
     /// Rolling score-differential samples (home-positive), newest last.
-    public var momentum: [Int] = []
+    public private(set) var momentum: [Int] = []
     /// Newest first, bounded by `playHistoryLimit`.
-    public var plays: [Play] = []
+    public private(set) var plays: [Play] = []
     /// The game-winning play, set when a buzzer-beater lands. UI layers key
     /// celebration moments off this rather than inspecting ticker text.
     public private(set) var gameWinner: Play?

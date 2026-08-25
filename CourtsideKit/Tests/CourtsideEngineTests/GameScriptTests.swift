@@ -41,13 +41,17 @@ struct GameScriptTests {
         }
     }
 
-    @Test("The buzzer-beater decides the game", arguments: [UInt64](1...20))
+    @Test("The trailing team's star hits the buzzer-beater that decides the game",
+          arguments: [UInt64](1...20))
     func buzzerBeaterDecides(seed: UInt64) {
         let script = GameScript.generate(matchup: .demo, seed: seed).map(\.event)
-        guard case let .buzzerBeater(heroTeamID, _, _) = script[script.count - 2] else {
+        guard case let .buzzerBeater(heroTeamID, shooterID, _) = script[script.count - 2] else {
             Issue.record("No buzzer-beater found for seed \(seed)")
             return
         }
+
+        let heroTeam = heroTeamID == Matchup.demo.home.id ? Matchup.demo.home : Matchup.demo.away
+        #expect(shooterID == heroTeam.star.id, "The game-winner belongs to the star")
 
         var before = GameState(matchup: .demo)
         for event in script.dropLast(2) { before.apply(event) }

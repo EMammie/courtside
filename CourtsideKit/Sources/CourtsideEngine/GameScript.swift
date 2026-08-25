@@ -64,7 +64,9 @@ public enum GameScript {
         }
 
         func basket(by team: Team, points: Int, atBuzzer: Bool = false) {
-            let shooter = featuredPlayer(on: team)
+            // The game-winner is the star's moment by design; ordinary
+            // baskets spread across the roster at the star's usage rate.
+            let shooter = atBuzzer ? team.star : featuredPlayer(on: team)
             score[team.id, default: 0] += points
             if atBuzzer {
                 append(.buzzerBeater(teamID: team.id, playerID: shooter.id, points: points),

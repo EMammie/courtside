@@ -13,6 +13,10 @@ sample for a live-sports product team.
 
 ## Run it
 
+Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`brew install xcodegen`); the demo-recording script additionally needs
+ffmpeg (`brew install ffmpeg`).
+
 ```sh
 xcodegen generate        # creates Courtside.xcodeproj (generated, gitignored)
 open Courtside.xcodeproj # run the Courtside scheme on an iPhone simulator
@@ -60,17 +64,18 @@ Two SwiftPM targets with a strict dependency rule:
   (SplitMix64, seeded). `GameSimulator` only adds time. That split is why
   the interesting guarantees are unit-testable without a single `await`.
 - **One reducer, one write path.** `GameState.apply(event)` is the only
-  mutation point (`public private(set)` enforces it at compile time), so
-  every game rule — assist credit, quarter rollover, crunch-time window,
-  the recorded game-winner — is a test against a value type.
+  mutation point — every stored property's setter is non-public, so an
+  outside write like `state.home.score += 2` simply doesn't compile — and
+  every game rule (assist credit, quarter rollover, crunch-time window,
+  the recorded game-winner) is a test against a value type.
 - **Structured concurrency end to end.** The view consumes the stream in
   `.task {}`; when the view disappears, SwiftUI cancels the task, the
   stream terminates, and `onTermination` cancels the producer. No manual
   task bookkeeping anywhere, verified by a teardown test.
 - **The scripted finale is a product decision.** The last ~35 seconds are
-  authored, not sampled: the trailing star closes the gap and wins it at
-  the horn — so a demo always ends on the moment live sports is about.
-  A property test proves it across 20 seeds.
+  authored, not sampled: the trailing team closes the gap and its star
+  wins it at the horn — so a demo always ends on the moment live sports
+  is about. A property test proves both across 20 seeds.
 - **Motion is policy.** `CourtsideTheme.motion`/`.crossfade` define what
   Reduce Motion means once, and every animation goes through them. The
   buzzer-beater also posts a VoiceOver announcement, and the score digits

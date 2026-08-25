@@ -5,7 +5,8 @@ public struct CourtsideRootView: View {
     public init() {}
 
     /// Playback override for demos and tooling:
-    /// `simctl launch --setenv COURTSIDE_SPEED=30 …` fast-forwards the game.
+    /// `SIMCTL_CHILD_COURTSIDE_SPEED=30 xcrun simctl launch booted …`
+    /// fast-forwards the game.
     /// Debug builds only, clamped so a stray value can't freeze the game
     /// or flush it in one frame; Release always uses `demoSpeed`.
     private static var launchSpeed: Double {
