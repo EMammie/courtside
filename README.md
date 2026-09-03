@@ -8,7 +8,7 @@ Every game ends the way the best ones do: **on a buzzer-beater.**
 
 ![Demo — the closing minutes and the buzzer-beater](docs/demo.gif)
 
-Built by [Eugene Mammie](https://github.com/emammie) as a focused work
+Built by [EMammie](https://github.com/emammie) as a focused work
 sample for a live-sports product team.
 
 ## Run it
